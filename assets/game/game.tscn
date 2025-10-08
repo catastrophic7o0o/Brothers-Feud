@@ -1,0 +1,197 @@
+[gd_scene load_steps=16 format=3 uid="uid://15gm1bsk8kdj"]
+
+[ext_resource type="Texture2D" uid="uid://c1sww70glsjb3" path="res://assets/ui/Free_pixel_tiles_pack/dirty_1.png" id="1_cgvy8"]
+[ext_resource type="PackedScene" uid="uid://qj8gs2pwtpeu" path="res://assets/player/thor/player.tscn" id="1_l8dsv"]
+[ext_resource type="Texture2D" uid="uid://d0ae5a7k2egyg" path="res://assets/ui/Free_pixel_tiles_pack/cobblestone_1.png" id="3_463ls"]
+[ext_resource type="Texture2D" uid="uid://bl0bwrp3geky7" path="res://assets/player/attack thunders/—Pngtree—white thunder lighting_12169078.png" id="3_uu1nk"]
+[ext_resource type="Texture2D" uid="uid://bcax0xqrbnhuv" path="res://assets/player/attack thunders/ChatGPT Image Oct 4, 2025, 08_47_44 AM.png" id="5_463ls"]
+[ext_resource type="AudioStream" uid="uid://dounorebmmcxv" path="res://AUDIO/1004.mp3" id="5_k08a3"]
+[ext_resource type="PackedScene" uid="uid://bbeboe1rbkm3y" path="res://assets/ui/ui.tscn" id="6_l8dsv"]
+[ext_resource type="Script" uid="uid://bk4pljp0wqyt5" path="res://assets/game/ui.tres.gd" id="7_misxh"]
+[ext_resource type="PackedScene" uid="uid://b61ndffl5rroi" path="res://assets/enemies/ironman.tscn" id="8_pg74i"]
+[ext_resource type="PackedScene" uid="uid://b2t3ttvpeh5cr" path="res://scenes/platform.tscn" id="9_faf0w"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_misxh"]
+size = Vector2(1025.7764, 805.22345)
+
+[sub_resource type="GDScript" id="GDScript_k08a3"]
+resource_name = "lightening1"
+script/source = "
+extends Area2D
+"
+
+[sub_resource type="Animation" id="Animation_1ryvc"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(64, 167)]
+}
+
+[sub_resource type="Animation" id="Animation_k08a3"]
+resource_name = "move_side"
+loop_mode = 2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.9666667),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(64, 167), Vector2(312, 167)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_dcmux"]
+_data = {
+&"RESET": SubResource("Animation_1ryvc"),
+&"move_side": SubResource("Animation_k08a3")
+}
+
+[node name="game" type="Node2D"]
+
+[node name="Dirty1" type="Sprite2D" parent="."]
+position = Vector2(575, 329.25)
+scale = Vector2(1.1230469, 0.63427734)
+texture = ExtResource("1_cgvy8")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+position = Vector2(292, 271)
+
+[node name="ground" type="Sprite2D" parent="StaticBody2D"]
+position = Vector2(284.00003, 327)
+scale = Vector2(1.1249999, 0.12500006)
+texture = ExtResource("3_463ls")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+visible = false
+position = Vector2(281.5, 347.5)
+scale = Vector2(1.1259764, 0.098109394)
+shape = SubResource("RectangleShape2D_misxh")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="StaticBody2D"]
+visible = false
+position = Vector2(27, -270)
+scale = Vector2(1, 3.0833333)
+polygon = PackedVector2Array(1660, -1.4324303, 1656, -59.486485, -386, -59, -385, 0)
+
+[node name="CollisionPolygon2D2" type="CollisionPolygon2D" parent="StaticBody2D"]
+visible = false
+position = Vector2(307, 736)
+rotation = 1.5707964
+polygon = PackedVector2Array(143, 650, 139, 597, -1007, 601, -1008, 657)
+
+[node name="CollisionPolygon2D3" type="CollisionPolygon2D" parent="StaticBody2D"]
+visible = false
+position = Vector2(864, -331)
+rotation = 1.5707964
+polygon = PackedVector2Array(1151, -7, 1147, -60, -2.503395e-06, -57, 0, 0)
+
+[node name="player" parent="." instance=ExtResource("1_l8dsv")]
+position = Vector2(285, 400)
+
+[node name="fhistory" type="Timer" parent="."]
+wait_time = 0.1
+
+[node name="lighteningtimer" type="Timer" parent="."]
+
+[node name="lightenings" type="Node2D" parent="."]
+position = Vector2(2892, 95)
+metadata/_edit_group_ = true
+
+[node name="lightening1" type="Area2D" parent="lightenings"]
+scale = Vector2(2, 2)
+script = SubResource("GDScript_k08a3")
+
+[node name="lightening" type="Sprite2D" parent="lightenings/lightening1"]
+rotation = -0.9075712
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_uu1nk")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="lightenings/lightening1"]
+position = Vector2(-637.5, -199)
+polygon = PackedVector2Array(655, -126, 623, -86, 592, -65, 545, -38, 544, -8, 588, -13, 622, -38, 615, 3, 631, 37, 650, 70, 643, 97, 590, 121, 553, 135, 555, 172, 580, 190, 623, 156, 645, 168, 620, 232, 591, 257, 592, 315, 642, 313, 675, 247, 683, 271, 632, 342, 631, 363, 663, 350, 664, 376, 666, 404, 615, 416, 602, 443, 614, 466, 659, 456, 633, 489, 622, 522, 658, 517, 705, 508, 758, 485, 719, 395, 716, 354, 777, 451, 844, 351, 723, 169, 800, 216, 825, 155, 679, 66, 655, -23, 737, 23, 673, -80, 683, -120, 670, -138)
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="lightenings"]
+stream = ExtResource("5_k08a3")
+volume_db = 20.0
+
+[node name="vulnerable_timer" type="Timer" parent="lightenings"]
+
+[node name="lightenings2" type="Node2D" parent="."]
+position = Vector2(-2020, 259)
+metadata/_edit_group_ = true
+
+[node name="lightening2" type="Area2D" parent="lightenings2"]
+scale = Vector2(2, 2)
+script = SubResource("GDScript_k08a3")
+
+[node name="lightening" type="Sprite2D" parent="lightenings2/lightening2"]
+rotation = -0.9075712
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_uu1nk")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="lightenings2/lightening2"]
+position = Vector2(-644, -195.5)
+polygon = PackedVector2Array(655, -126, 623, -86, 592, -65, 545, -38, 544, -8, 588, -13, 622, -38, 615, 3, 631, 37, 650, 70, 643, 97, 590, 121, 553, 135, 555, 172, 580, 190, 623, 156, 645, 168, 620, 232, 591, 257, 592, 315, 642, 313, 675, 247, 683, 271, 632, 342, 631, 363, 663, 350, 664, 376, 666, 404, 615, 416, 602, 443, 614, 466, 659, 456, 633, 489, 622, 522, 658, 517, 705, 508, 758, 485, 719, 395, 716, 354, 777, 451, 844, 351, 723, 169, 800, 216, 825, 155, 679, 66, 655, -23, 737, 23, 673, -80, 683, -120, 670, -138)
+
+[node name="vulnerable2_timer" type="Timer" parent="lightenings2"]
+
+[node name="AudioStreamPlayer2D2" type="AudioStreamPlayer2D" parent="lightenings2"]
+position = Vector2(4912, -164)
+stream = ExtResource("5_k08a3")
+volume_db = 20.0
+
+[node name="aims" type="Node2D" parent="."]
+
+[node name="aim" type="Sprite2D" parent="aims"]
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("5_463ls")
+
+[node name="aims2" type="Node2D" parent="."]
+
+[node name="aim2" type="Sprite2D" parent="aims2"]
+modulate = Color(1, 0, 0, 1)
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("5_463ls")
+
+[node name="ui" parent="." instance=ExtResource("6_l8dsv")]
+script = ExtResource("7_misxh")
+
+[node name="hp_recharge_timer" type="Timer" parent="."]
+wait_time = 5.0
+autostart = true
+
+[node name="ironman" parent="." instance=ExtResource("8_pg74i")]
+position = Vector2(934, 378)
+
+[node name="Platform1" parent="." groups=["envt"] instance=ExtResource("9_faf0w")]
+position = Vector2(64, 167)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Platform1"]
+libraries = {
+&"": SubResource("AnimationLibrary_dcmux")
+}
+autoplay = "move_side"
+
+[node name="hp_recharge_timer2" type="Timer" parent="."]
+wait_time = 5.0
+autostart = true
+
+[connection signal="body_entered" from="lightenings/lightening1" to="player" method="_on_lightening_1_body_entered"]
+[connection signal="body_exited" from="lightenings/lightening1" to="player" method="_on_lightening_1_body_exited"]
+[connection signal="timeout" from="lightenings/vulnerable_timer" to="player" method="_on_vulnerable_timer_timeout"]
+[connection signal="body_entered" from="lightenings2/lightening2" to="ironman" method="_on_lightening_2_body_entered"]
+[connection signal="body_exited" from="lightenings2/lightening2" to="ironman" method="_on_lightening_2_body_exited"]
+[connection signal="timeout" from="lightenings2/vulnerable2_timer" to="ironman" method="_on_vulnerable_2_timer_timeout"]
+[connection signal="timeout" from="hp_recharge_timer" to="player" method="_on_hp_recharge_timer_timeout"]
+[connection signal="timeout" from="hp_recharge_timer2" to="ironman" method="_on_hp_recharge_timer_2_timeout"]

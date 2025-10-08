@@ -1,0 +1,110 @@
+[gd_scene load_steps=5 format=3 uid="uid://bbeboe1rbkm3y"]
+
+[ext_resource type="Texture2D" uid="uid://dhylvgixxmtts" path="res://assets/ui/progress_bar/bg.png" id="1_yl7md"]
+[ext_resource type="Texture2D" uid="uid://bg4oifruji1nl" path="res://assets/ui/progress_bar/over.png" id="2_6uhpu"]
+[ext_resource type="Texture2D" uid="uid://bfrojbhtuea7f" path="res://assets/ui/progress_bar/progress.png" id="3_spiay"]
+
+[sub_resource type="GDScript" id="GDScript_yl7md"]
+script/source = "extends \"res://assets/game/ui.tres.gd\"
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	pass # Replace with function body.
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(_delta: float) -> void:
+	pass
+"
+
+[node name="ui" type="CanvasLayer"]
+script = SubResource("GDScript_yl7md")
+
+[node name="strikes_counter" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchor_left = 0.74100006
+anchor_right = 1.0
+anchor_bottom = 0.046000004
+offset_left = -2.63208
+offset_bottom = 1.1919975
+grow_horizontal = 0
+
+[node name="MarginContainer" type="MarginContainer" parent="strikes_counter"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.96800005
+offset_left = -3.0517578e-05
+offset_right = -3.0517578e-05
+offset_bottom = -10.633001
+grow_horizontal = 0
+
+[node name="TextureProgressBar" type="TextureProgressBar" parent="strikes_counter/MarginContainer"]
+layout_mode = 2
+value = 100.0
+texture_under = ExtResource("1_yl7md")
+texture_over = ExtResource("2_6uhpu")
+texture_progress = ExtResource("3_spiay")
+
+[node name="Label" type="Label" parent="strikes_counter/MarginContainer"]
+layout_mode = 2
+text = "AMMO"
+
+[node name="HP" type="Control" parent="."]
+layout_mode = 3
+anchor_right = 0.26000002
+anchor_bottom = 0.049000002
+offset_right = 0.47998047
+offset_bottom = 0.24799919
+
+[node name="MarginContainer2" type="MarginContainer" parent="HP"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.61
+anchor_bottom = 0.60200006
+offset_right = 0.19519043
+offset_bottom = -0.0071372986
+
+[node name="TextureProgressBar" type="TextureProgressBar" parent="HP/MarginContainer2"]
+layout_mode = 2
+value = 100.0
+texture_under = ExtResource("1_yl7md")
+texture_over = ExtResource("2_6uhpu")
+texture_progress = ExtResource("3_spiay")
+
+[node name="Label" type="Label" parent="HP/MarginContainer2"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "HP"
+
+[node name="HP2" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -0.47998047
+offset_bottom = 0.24799919
+grow_horizontal = 0
+
+[node name="MarginContainer2" type="MarginContainer" parent="HP2"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -624.025
+anchor_right = 1.0
+anchor_bottom = 120.968
+offset_left = -0.00018310547
+offset_bottom = 3.2424927e-05
+grow_horizontal = 0
+
+[node name="TextureProgressBar" type="TextureProgressBar" parent="HP2/MarginContainer2"]
+layout_mode = 2
+value = 100.0
+texture_under = ExtResource("1_yl7md")
+texture_over = ExtResource("2_6uhpu")
+texture_progress = ExtResource("3_spiay")
+
+[node name="Label" type="Label" parent="HP2/MarginContainer2"]
+layout_mode = 2
+text = "HP"

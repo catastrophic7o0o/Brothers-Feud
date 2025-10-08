@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3 uid="uid://brg40hkb44egj"]
+
+[ext_resource type="Texture2D" uid="uid://clw42y0h0fvqg" path="res://assets/ui/Free_pixel_tiles_pack/cobblestone_2.png" id="1_g8307"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ffih7"]
+size = Vector2(610.0001, 135.00006)
+
+[node name="platform2" type="AnimatableBody2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("1_g8307")
+region_enabled = true
+region_rect = Rect2(0, 0, 606, 120)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(1, -0.5)
+scale = Vector2(0.2, 0.2)
+shape = SubResource("RectangleShape2D_ffih7")

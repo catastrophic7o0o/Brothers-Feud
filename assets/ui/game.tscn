@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3 uid="uid://dnf02ypnhw8e8"]
+
+[ext_resource type="PackedScene" uid="uid://xjh2p6olw6pg" path="res://assets/player/thor/player.tscn" id="1_wyumi"]
+
+[node name="game" type="Node2D"]
+
+[node name="player" parent="." instance=ExtResource("1_wyumi")]

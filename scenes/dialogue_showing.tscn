@@ -1,0 +1,77 @@
+[gd_scene load_steps=5 format=3 uid="uid://6cy2kwstiqua"]
+
+[ext_resource type="Texture2D" uid="uid://duh5a803d2ui3" path="res://scenes/Screenshot 2025-10-06 213120.png" id="1_ge751"]
+[ext_resource type="AudioStream" uid="uid://b4ji4vufdus7e" path="res://AUDIO/Wilis_Guitarist_Pirates_of_The_Caribbean_Theme_Song_Metal_Version.mp3" id="2_auj20"]
+
+[sub_resource type="GDScript" id="GDScript_auj20"]
+script/source = "extends Node2D
+var conversation = [
+	{\"speaker\": \"Thor\", \"text\": \"Loki... enough illusion! Why do you wear my face and strike at Midgard?\"},
+	{\"speaker\": \"Loki(as Thor)\", \"text\": \"Because I will see Midgard burn, brother. The humans worship you as hero, yet they are weak. 
+	Thanos showed me the truth, and i chose to follow him. Earth will fall, and Asgard will kneel.\"},
+	{\"speaker\": \"Thor\", \"text\": \"You have betrayed our people... and me. Even now you dare mimic me?\"},
+	{\"speaker\": \"Loki(as Thor)\", \"text\": \"Mimic? Oh no. This is more than a simple glamour. I whispered in Odin's ear for centuries, planting seeds of doubt and false visions. 
+	 When the time was right he deemed me 'worthy'. The hammer you thought only you could wield answers to me as well.\"},
+	{\"speaker\": \"Thor\", \"text\": \"You decieved Father to gain the power of Mjolnir and you were able to make another one!.. even for you that is madness\"},
+	{\"speaker\": \"Loki(as Thor)\", \"text\": \"Madness? it is brilliance.With this power and Thanos at my back, even Midgards 'Mightiest Heroes' will fall.\"},
+	{\"speaker\": \"Thor\", \"text\": \"Then know this, brother. I will protect Earth- even if it means sacrificing my own blood. Even if it means sacrificing YOU\"},
+]
+
+func _ready() -> void:
+	$AudioStreamPlayer2D.play()
+	$DialogueUI.visible = true 
+	for line_data in conversation:
+		$DialogueUI/Panel/SpeakerLabel.text = line_data[\"speaker\"]  
+		$DialogueUI/Panel/TextLabel.text = line_data[\"text\"]  
+		await get_tree().create_timer(4.0).timeout  
+	$DialogueUI.visible = false
+	get_tree().change_scene_to_file(\"res://scenes/singleplayer_game.tscn\")
+	$AudioStreamPlayer2D.stop()
+	
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_auj20"]
+bg_color = Color(0, 0, 0, 0.5019608)
+
+[node name="Dialogue showing" type="Node2D"]
+script = SubResource("GDScript_auj20")
+
+[node name="Screenshot20251006213120" type="Sprite2D" parent="."]
+position = Vector2(580.50006, 323.50006)
+scale = Vector2(0.6051254, 0.71049714)
+texture = ExtResource("1_ge751")
+
+[node name="DialogueUI" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 2.0
+offset_top = -3.0
+offset_right = 1152.0
+offset_bottom = 641.0
+metadata/_edit_group_ = true
+
+[node name="Panel" type="Panel" parent="DialogueUI"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 560.0
+offset_right = 1147.0
+offset_bottom = 646.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_auj20")
+
+[node name="SpeakerLabel" type="Label" parent="DialogueUI/Panel"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 3.0
+offset_right = 79.0
+offset_bottom = 37.0
+
+[node name="TextLabel" type="Label" parent="DialogueUI/Panel"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 24.0
+offset_right = 1143.0
+offset_bottom = 82.0
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("2_auj20")
+volume_db = 20.0

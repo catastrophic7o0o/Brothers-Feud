@@ -1,0 +1,125 @@
+[gd_scene load_steps=9 format=3 uid="uid://xf80myyo5ppe"]
+
+[ext_resource type="Texture2D" uid="uid://nu8blrlhq6t1" path="res://assets/blob.jpg" id="1_o75u3"]
+[ext_resource type="AudioStream" uid="uid://b4ji4vufdus7e" path="res://AUDIO/Wilis_Guitarist_Pirates_of_The_Caribbean_Theme_Song_Metal_Version.mp3" id="2_b6wks"]
+[ext_resource type="AudioStream" uid="uid://cmcnb083e14m2" path="res://AUDIO/game-start-317318.mp3" id="3_tx8fk"]
+
+[sub_resource type="GDScript" id="GDScript_b6wks"]
+script/source = "extends Control
+
+
+func _ready() -> void:
+	$AudioStreamPlayer2D.play()
+func _on_play_pressed() -> void:
+	$AudioStreamPlayer2D.stop()
+	$AudioStreamPlayer2D2.play()
+	await get_tree().create_timer(0.5).timeout
+	get_tree().change_scene_to_file(\"res://assets/game/game.tscn\")
+func _on_exit_pressed() -> void:
+	get_tree().quit()
+"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_tx8fk"]
+texture = ExtResource("1_o75u3")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rhts7"]
+bg_color = Color(0.1805161, 0.6841239, 0.73210645, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_size = 5
+shadow_offset = Vector2(5, 5)
+
+[sub_resource type="FontVariation" id="FontVariation_jix8l"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_glbon"]
+font = SubResource("FontVariation_jix8l")
+font_size = 51
+shadow_size = 5
+shadow_color = Color(0.27387273, 0.27387273, 0.27387273, 0)
+shadow_offset = Vector2(5, 5)
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = SubResource("GDScript_b6wks")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_tx8fk")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -188.0
+offset_top = -113.5
+offset_right = 188.0
+offset_bottom = 113.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 15
+
+[node name="Play" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 48
+theme_override_styles/normal = SubResource("StyleBoxFlat_rhts7")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_rhts7")
+theme_override_styles/hover = SubResource("StyleBoxFlat_rhts7")
+text = "Play"
+
+[node name="Exit" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 48
+theme_override_styles/normal = SubResource("StyleBoxFlat_rhts7")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_rhts7")
+theme_override_styles/hover = SubResource("StyleBoxFlat_rhts7")
+text = "Exit"
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -189.5
+offset_top = -261.0
+offset_right = 189.5
+offset_bottom = -191.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Brother's Fued"
+label_settings = SubResource("LabelSettings_glbon")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("2_b6wks")
+
+[node name="AudioStreamPlayer2D2" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_tx8fk")
+volume_db = 20.0
+
+[connection signal="pressed" from="VBoxContainer/Play" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="VBoxContainer/Exit" to="." method="_on_exit_pressed"]

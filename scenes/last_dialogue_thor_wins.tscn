@@ -1,0 +1,87 @@
+[gd_scene load_steps=5 format=3 uid="uid://d3ec17gtn2b38"]
+
+[ext_resource type="Texture2D" uid="uid://8tpfcawbk0rf" path="res://scenes/photo_2025-10-07_09-32-34.jpg" id="1_mdbif"]
+[ext_resource type="AudioStream" uid="uid://84umnin0nq4m" path="res://AUDIO/where-the-brave-may-live-forever-viking-background-music-109867.mp3" id="2_8iggf"]
+
+[sub_resource type="GDScript" id="GDScript_mdbif"]
+script/source = "extends Node2D
+
+var end_conversation = [
+	{\"speaker\": \"Thor\", \"text\": \"It is done… but there is no triumph here.\"},
+	{\"speaker\": \"Thor\", \"text\": \"Loki, you were my brother — my shadow, my mirror.\"},
+	{\"speaker\": \"Thor\", \"text\": \"I tried to save you, but you chose Thanos over Asgard, power over family.\"},
+	{\"speaker\": \"Thor\", \"text\": \"I swore to protect Midgard, even if it cost me everything.\"},
+	{\"speaker\": \"Thor\", \"text\": \"Today it cost me you.\"},
+	{\"speaker\": \"Thor\", \"text\": \"May the winds of Valhalla guide you home, 
+	brother… may you find the peace you never knew here.\"}
+]
+
+func _ready() -> void:
+	$AudioStreamPlayer2D.play()
+	$DialogueUI.visible = true
+	
+	# Loop through each line of dialogue
+	for line_data in end_conversation:
+		$DialogueUI/Panel/SpeakerLabel.text = line_data[\"speaker\"]
+		$DialogueUI/Panel/TextLabel.text = line_data[\"text\"]
+		await get_tree().create_timer(4.0).timeout
+
+	# Defer the scene change to avoid null tree errors
+	call_deferred(\"_change_scene_safe\", \"res://scenes/main_menu (2) (2).tscn\")
+	$AudioStreamPlayer2D.stop()
+	# Hide dialogue UI after dialogue is done
+	$DialogueUI.visible = false
+
+func _change_scene_safe(scene_path: String) -> void:
+	var tree = get_tree()
+	if tree:
+		tree.change_scene_to_file(scene_path)
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8iggf"]
+bg_color = Color(0, 0, 0, 0.5019608)
+
+[node name="last dialogue thor wins" type="Node2D"]
+script = SubResource("GDScript_mdbif")
+
+[node name="Photo20251007093234" type="Sprite2D" parent="."]
+position = Vector2(579.0001, 319.49997)
+scale = Vector2(0.89999986, 1.0015432)
+texture = ExtResource("1_mdbif")
+
+[node name="DialogueUI" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -274.0
+offset_top = 391.0
+offset_right = -15.0
+offset_bottom = 522.0
+
+[node name="Panel" type="Panel" parent="DialogueUI"]
+layout_mode = 0
+offset_left = 279.0
+offset_top = 170.0
+offset_right = 1019.0
+offset_bottom = 251.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_8iggf")
+
+[node name="SpeakerLabel" type="Label" parent="DialogueUI/Panel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.025
+anchor_bottom = 0.025
+offset_left = 9.0
+offset_top = 1.9749999
+offset_right = 74.0
+offset_bottom = 33.975
+
+[node name="TextLabel" type="Label" parent="DialogueUI/Panel"]
+layout_mode = 0
+offset_left = 75.0
+offset_top = 23.0
+offset_right = 716.0
+offset_bottom = 78.0
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("2_8iggf")
+volume_db = 20.0

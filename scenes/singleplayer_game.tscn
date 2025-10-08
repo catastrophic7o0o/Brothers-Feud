@@ -1,0 +1,445 @@
+[gd_scene load_steps=17 format=3 uid="uid://bnbrcr4qaehnr"]
+
+[ext_resource type="PackedScene" uid="uid://qj8gs2pwtpeu" path="res://assets/player/thor/player.tscn" id="1_0gdqp"]
+[ext_resource type="Texture2D" uid="uid://bl0bwrp3geky7" path="res://assets/player/attack thunders/—Pngtree—white thunder lighting_12169078.png" id="2_p0rrt"]
+[ext_resource type="AudioStream" uid="uid://dounorebmmcxv" path="res://AUDIO/1004.mp3" id="3_jxdy4"]
+[ext_resource type="Texture2D" uid="uid://bcax0xqrbnhuv" path="res://assets/player/attack thunders/ChatGPT Image Oct 4, 2025, 08_47_44 AM.png" id="4_jxdy4"]
+[ext_resource type="PackedScene" uid="uid://bbeboe1rbkm3y" path="res://assets/ui/ui.tscn" id="5_e5sx5"]
+[ext_resource type="Texture2D" uid="uid://c1sww70glsjb3" path="res://assets/ui/Free_pixel_tiles_pack/dirty_1.png" id="6_yv1gn"]
+[ext_resource type="Texture2D" uid="uid://d0ae5a7k2egyg" path="res://assets/ui/Free_pixel_tiles_pack/cobblestone_1.png" id="7_84rfj"]
+[ext_resource type="PackedScene" uid="uid://bmqvfrocfgcqn" path="res://scenes/ironman.tscn" id="8_84rfj"]
+[ext_resource type="PackedScene" uid="uid://b3ua2ofwre2yw" path="res://scenes/last_dialogue_loki_wins.tscn" id="9_edm1n"]
+[ext_resource type="PackedScene" uid="uid://d3ec17gtn2b38" path="res://scenes/last_dialogue_thor_wins.tscn" id="10_nnnfc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ulskj"]
+size = Vector2(1015.11896, 856.1873)
+
+[sub_resource type="GDScript" id="GDScript_e5sx5"]
+resource_name = "lightening1"
+script/source = "extends Area2D
+ 
+"
+
+[sub_resource type="GDScript" id="GDScript_eoif4"]
+script/source = "extends CanvasLayer
+
+@onready var HP_bar: TextureProgressBar = $HP/MarginContainer2/TextureProgressBar
+@onready var HP_bar2: TextureProgressBar = $HP2/MarginContainer2/TextureProgressBar
+
+func update_hp():
+
+	if Globals.HP1 <= 0:
+		var thor = $\"../player/thor\"
+		if thor and thor.material:
+			thor.material.set_shader_parameter(\"progress\", 0.8)
+			await get_tree().create_timer(0.5).timeout
+			thor.material.set_shader_parameter(\"progress\", 0.0)
+			await get_tree().create_timer(0.5).timeout
+			thor.material.set_shader_parameter(\"progress\", 0.8)
+			thor.hide()
+
+		call_deferred(\"_change_scene_safe\", \"res://scenes/last_dialogue_loki_wins.tscn\")
+
+	if Globals.HP1 <= 100:
+		HP_bar.value = Globals.HP1
+	else:
+		Globals.HP1 = 100
+		HP_bar.value = Globals.HP1
+
+	if Globals.HP2 <= 0:
+		var ironman = $\"../ironman/ironman_aura\"
+		if ironman and ironman.material:
+			ironman.material.set_shader_parameter(\"progress\", 0.8)
+			await get_tree().create_timer(0.5).timeout
+			ironman.material.set_shader_parameter(\"progress\", 0.0)
+			await get_tree().create_timer(0.5).timeout
+			ironman.material.set_shader_parameter(\"progress\", 0.8)
+			ironman.hide()
+
+		call_deferred(\"_change_scene_safe\", \"res://scenes/last_dialogue_thor_wins.tscn\")
+
+
+	if Globals.HP2 <= 100:
+		HP_bar2.value = Globals.HP2
+	else:
+		Globals.HP2 = 100
+		HP_bar2.value = Globals.HP2
+
+
+func _change_scene_safe(scene_path: String) -> void:
+	var tree = get_tree()
+	if tree:
+		tree.change_scene_to_file(scene_path)
+"
+
+[sub_resource type="GDScript" id="GDScript_ulskj"]
+script/source = "extends CharacterBody2D
+
+@onready var standing_texture: Texture2D = preload(\"res://assets/player/thor/thor_sprite_fixed_1.png\")
+@onready var fly_texture: Texture2D = preload(\"res://assets/player/thor/thor_sprite_fixed_2.png\")
+@onready var flyup_texture: Texture2D = preload(\"res://assets/player/thor/thor_sprite_fixed_10.png\")
+@onready var landing_texture: Texture2D = preload(\"res://assets/player/thor/thor_sprite_fixed_11.png\")
+
+var vulnerable2: bool = true
+var speed = 220
+var gravity = 980
+var fly_strength = 400
+var player = null
+var is_chasing = false
+var in_attack_range = false
+var is_attacking = false
+var attack_count = 0
+var max_attacks_before_fall = 2
+var min_distance = 120.0
+var lightning_offset = 60
+var has_fallen = false
+
+@onready var nav_agent = $NavigationAgent2D
+@onready var notice_area = $notice_area
+@onready var attack_area = $attack_area
+@onready var sprite = $ironman_aura
+@onready var anim = $AnimationPlayer
+@onready var lightning = $\"../lightenings2\"
+@onready var lightning_sound = $\"../lightenings2/AudioStreamPlayer2D\"
+@onready var horizontal_sheet = $IronmanSpriteSheetHorizontal
+@onready var vertical_sheet = $ironmanspritesheet
+
+
+func _ready():
+	if notice_area:
+		notice_area.body_entered.connect(_on_notice_entered)
+		notice_area.body_exited.connect(_on_notice_exited)
+	if attack_area:
+		attack_area.body_entered.connect(_on_attack_entered)
+		attack_area.body_exited.connect(_on_attack_exited)
+	anim.animation_finished.connect(_on_animation_finished)
+
+
+	sprite.show()
+	horizontal_sheet.hide()
+	vertical_sheet.hide()
+	lightning.hide()
+	$\"../aims2/aim2\".hide()
+	sprite.texture = standing_texture
+
+
+func _physics_process(delta):
+
+	velocity.y += gravity * delta
+
+
+	if has_fallen and is_on_floor():
+		has_fallen = false
+		is_chasing = true
+		attack_count = 0
+
+
+	if is_chasing and not is_attacking and player:
+		var distance = global_position.distance_to(player.global_position)
+		nav_agent.target_position = player.global_position
+		var next_point = nav_agent.get_next_path_position()
+		var dir = (next_point - global_position).normalized()
+
+		if distance > min_distance:
+			velocity.x = dir.x * speed
+			if player.global_position.y < global_position.y - 10:
+				velocity.y = -fly_strength * delta * 50
+		else:
+			velocity.x = 0
+			if attack_count < max_attacks_before_fall:
+				_perform_attack()
+			elif attack_count >= max_attacks_before_fall:
+				is_attacking = false
+				is_chasing = false
+				has_fallen = true
+
+	if not is_attacking:
+		move_and_slide()
+		_update_sprite_state()
+
+
+func _update_sprite_state():
+	if not player:
+		sprite.texture = standing_texture
+		return
+
+	var dx = player.global_position.x - global_position.x
+	sprite.flip_h = dx < 0
+
+	if is_on_floor():
+		if abs(velocity.x) > 10:
+			sprite.texture = fly_texture
+		else:
+			sprite.texture = standing_texture
+	else:
+
+		var horizontal_speed = abs(velocity.x)
+		var vertical_speed = abs(velocity.y)
+
+		if horizontal_speed > 50 and vertical_speed > 50:
+
+			sprite.texture = fly_texture
+		elif velocity.y < -150:
+			sprite.texture = flyup_texture
+		elif velocity.y > 200:
+			sprite.texture = landing_texture
+		else:
+			sprite.texture = fly_texture
+
+
+func _on_notice_entered(body):
+	if body.is_in_group(\"player1\"):
+		player = body
+		is_chasing = true
+
+
+func _on_notice_exited(body):
+	if body == player:
+		is_chasing = false
+		player = null
+
+
+func _on_attack_entered(body):
+	if body.is_in_group(\"player1\"):
+		in_attack_range = true
+		_perform_attack()
+
+
+func _on_attack_exited(body):
+	if body.is_in_group(\"player1\"):
+		in_attack_range = false
+
+
+
+func _perform_attack():
+	if not player or is_attacking:
+		return
+
+	is_attacking = true
+	attack_count += 1
+	velocity = Vector2.ZERO
+	sprite.hide()
+	lightning.hide()
+
+	var dx = player.global_position.x - global_position.x
+
+
+	if dx > 0:
+		lightning.global_position.x = player.global_position.x - lightning_offset
+	else:
+		lightning.global_position.x = player.global_position.x + lightning_offset
+	lightning.global_position.y = 500
+	lightning.show()
+
+	if lightning_sound:
+		lightning_sound.stop()
+		lightning_sound.play()
+
+	if dx > 0:
+
+		vertical_sheet.hide()
+		horizontal_sheet.show()
+		anim.play(\"upattck\")
+	else:
+
+		horizontal_sheet.hide()
+		vertical_sheet.show()
+		anim.play(\"upattck2\")
+
+	print(\"⚡️ Enemy attack \" + str(attack_count) + \"/\" + str(max_attacks_before_fall))
+
+
+
+func _on_animation_finished(anim_name):
+	if anim_name in [\"upattck\", \"upattck2\"]:
+		is_attacking = false
+		horizontal_sheet.hide()
+		vertical_sheet.hide()
+		sprite.show()
+		lightning.hide()
+		lightning.position = Vector2(1000, 1000)
+
+		if attack_count < max_attacks_before_fall:
+			is_chasing = true
+		else:
+			is_chasing = false
+			has_fallen = true
+
+
+func _process(_delta: float) -> void:
+	$\"../ui\".update_hp()
+
+
+func _on_hp_recharge_timer_2_timeout() -> void:
+	Globals.HP2 += 5
+	$\"../ui\".update_hp()
+
+
+func _on_lightening_2_body_entered(body: Node2D) -> void:
+	if body.is_in_group(\"player1\") and vulnerable2:
+		Globals.HP1 -= 20
+		vulnerable2 = false
+		$\"../lightenings2/vulnerable2_timer\".start()
+
+
+func _on_lightening_2_body_exited(body: Node2D) -> void:
+	if body.is_in_group(\"player1\") and vulnerable2:
+		vulnerable2 = false
+
+
+func _on_vulnerable_2_timer_timeout() -> void:
+	vulnerable2 = true 
+"
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_84rfj"]
+vertices = PackedVector2Array(1142.0781, 647.97656, 14.890625, 646.0078, 8.109375, 5, 1147.9063, 5)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(-2, -5, 1158, -5, 1152, 658, 5, 656)])
+
+[sub_resource type="GDScript" id="GDScript_84rfj"]
+resource_name = "lightening1"
+script/source = "extends Area2D
+"
+
+[node name="singleplayer_game" type="Node2D"]
+
+[node name="Dirty1" type="Sprite2D" parent="."]
+position = Vector2(580, 329.5)
+scale = Vector2(1.1171875, 0.64160156)
+texture = ExtResource("6_yv1gn")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+position = Vector2(302, -148)
+
+[node name="ground" type="Sprite2D" parent="StaticBody2D"]
+position = Vector2(282.49997, 743)
+scale = Vector2(1.1201171, 0.13671878)
+texture = ExtResource("7_84rfj")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+visible = false
+position = Vector2(283.5, 774)
+scale = Vector2(1.1259764, 0.098109394)
+shape = SubResource("RectangleShape2D_ulskj")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="StaticBody2D"]
+visible = false
+position = Vector2(39, 146.00002)
+scale = Vector2(1, 3.0833333)
+polygon = PackedVector2Array(1660, -1.4324303, 1656, -59.486485, -386, -59, -385, 0)
+
+[node name="CollisionPolygon2D2" type="CollisionPolygon2D" parent="StaticBody2D"]
+visible = false
+position = Vector2(307, 736)
+rotation = 1.5707964
+polygon = PackedVector2Array(143, 650, 139, 597, -1007, 601, -1008, 657)
+
+[node name="CollisionPolygon2D3" type="CollisionPolygon2D" parent="StaticBody2D"]
+visible = false
+position = Vector2(1631, -272)
+rotation = 1.5707964
+polygon = PackedVector2Array(1283, 776, 1279, 723, 132, 726, 132, 783)
+
+[node name="lightenings" type="Node2D" parent="."]
+position = Vector2(2086, 449)
+metadata/_edit_group_ = true
+
+[node name="lightening1" type="Area2D" parent="lightenings"]
+position = Vector2(134, 78)
+scale = Vector2(2, 2)
+script = SubResource("GDScript_e5sx5")
+
+[node name="lightening" type="Sprite2D" parent="lightenings/lightening1"]
+rotation = -0.9075712
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_p0rrt")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="lightenings/lightening1"]
+position = Vector2(-637.5, -199)
+polygon = PackedVector2Array(655, -126, 623, -86, 592, -65, 545, -38, 544, -8, 588, -13, 622, -38, 615, 3, 631, 37, 650, 70, 643, 97, 590, 121, 553, 135, 555, 172, 580, 190, 623, 156, 645, 168, 620, 232, 591, 257, 592, 315, 642, 313, 675, 247, 683, 271, 632, 342, 631, 363, 663, 350, 664, 376, 666, 404, 615, 416, 602, 443, 614, 466, 659, 456, 633, 489, 622, 522, 658, 517, 705, 508, 758, 485, 719, 395, 716, 354, 777, 451, 844, 351, 723, 169, 800, 216, 825, 155, 679, 66, 655, -23, 737, 23, 673, -80, 683, -120, 670, -138)
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="lightenings"]
+stream = ExtResource("3_jxdy4")
+volume_db = 20.0
+
+[node name="vulnerable_timer" type="Timer" parent="lightenings"]
+autostart = true
+
+[node name="aims" type="Node2D" parent="."]
+metadata/_edit_group_ = true
+
+[node name="aim" type="Sprite2D" parent="aims"]
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("4_jxdy4")
+
+[node name="ui" parent="." instance=ExtResource("5_e5sx5")]
+script = SubResource("GDScript_eoif4")
+
+[node name="ammo_recharge_timer" type="Timer" parent="."]
+
+[node name="ironman" parent="." groups=["player2"] instance=ExtResource("8_84rfj")]
+position = Vector2(957, 405)
+script = SubResource("GDScript_ulskj")
+
+[node name="nav_timer2" type="Timer" parent="ironman"]
+wait_time = 0.1
+
+[node name="player" parent="." instance=ExtResource("1_0gdqp")]
+position = Vector2(293, 394)
+metadata/_edit_group_ = true
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+visible = false
+navigation_polygon = SubResource("NavigationPolygon_84rfj")
+metadata/_edit_lock_ = true
+
+[node name="lightenings2" type="Node2D" parent="."]
+position = Vector2(-379, 534)
+metadata/_edit_group_ = true
+
+[node name="lightening2" type="Area2D" parent="lightenings2"]
+scale = Vector2(2, 2)
+script = SubResource("GDScript_84rfj")
+
+[node name="lightening" type="Sprite2D" parent="lightenings2/lightening2"]
+rotation = -0.9075712
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_p0rrt")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="lightenings2/lightening2"]
+position = Vector2(-644, -195.5)
+polygon = PackedVector2Array(655, -126, 623, -86, 592, -65, 622, -38, 615, 3, 631, 37, 650, 70, 643, 97, 645, 168, 675, 247, 683, 271, 663, 350, 664, 376, 666, 404, 659, 456, 633, 489, 622, 522, 658, 517, 719, 395, 716, 354, 723, 169, 679, 66, 655, -23, 683, -120, 670, -138)
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="lightenings2"]
+stream = ExtResource("3_jxdy4")
+volume_db = 20.0
+
+[node name="vulnerable2_timer" type="Timer" parent="lightenings2"]
+autostart = true
+
+[node name="aims2" type="Node2D" parent="."]
+
+[node name="aim2" type="Sprite2D" parent="aims2"]
+modulate = Color(1, 0, 0, 1)
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("4_jxdy4")
+
+[node name="hp_recharge_timer" type="Timer" parent="."]
+
+[node name="hp_recharge_timer_2" type="Timer" parent="."]
+
+[node name="Last dialogue loki wins" parent="." instance=ExtResource("9_edm1n")]
+visible = false
+
+[node name="last dialogue thor wins" parent="." instance=ExtResource("10_nnnfc")]
+visible = false
+
+[connection signal="body_entered" from="lightenings/lightening1" to="player" method="_on_lightening_1_body_entered"]
+[connection signal="body_exited" from="lightenings/lightening1" to="player" method="_on_lightening_1_body_exited"]
+[connection signal="timeout" from="lightenings/vulnerable_timer" to="player" method="_on_vulnerable_timer_timeout"]
+[connection signal="timeout" from="ironman/nav_timer2" to="ironman" method="_on_nav_timer_2_timeout"]
+[connection signal="body_entered" from="lightenings2/lightening2" to="ironman" method="_on_lightening_2_body_entered"]
+[connection signal="body_exited" from="lightenings2/lightening2" to="ironman" method="_on_lightening_2_body_exited"]
+[connection signal="timeout" from="lightenings2/vulnerable2_timer" to="ironman" method="_on_vulnerable_2_timer_timeout"]
+[connection signal="timeout" from="hp_recharge_timer" to="player" method="_on_hp_recharge_timer_timeout"]
+[connection signal="timeout" from="hp_recharge_timer_2" to="ironman" method="_on_hp_recharge_timer_2_timeout"]

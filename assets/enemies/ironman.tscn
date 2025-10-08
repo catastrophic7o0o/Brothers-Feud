@@ -1,0 +1,359 @@
+[gd_scene load_steps=12 format=3 uid="uid://b61ndffl5rroi"]
+
+[ext_resource type="Shader" uid="uid://dha6xv62jfuud" path="res://assets/enemies/thor2_loki_death.gdshader" id="1_1fjxv"]
+[ext_resource type="Texture2D" uid="uid://d1qff4lrbponc" path="res://assets/player/thor/thor_sprite_fixed_1.png" id="1_8rdnt"]
+[ext_resource type="Texture2D" uid="uid://6f2tplual8ml" path="res://assets/player/thor/pointer2.png" id="4_bntmf"]
+[ext_resource type="Texture2D" uid="uid://f601s7utv7yr" path="res://assets/player/thor/thor_hframes_equal_width.png" id="6_abxe6"]
+
+[sub_resource type="GDScript" id="GDScript_bntmf"]
+resource_name = "ironman"
+script/source = "extends CharacterBody2D
+@export var SPEED = 300.0
+@export var JUMP_VELOCITY = -400.0
+@export var FLY_SPEED = -200.0
+@export var GRAVITY = 980.0
+var vulnerable2: bool = true
+@onready var standing_texture: Texture2D = preload(\"res://assets/player/thor/thor_sprite_fixed_1.png\")
+@onready var fly_texture: Texture2D = preload(\"res://assets/player/thor/thor_sprite_fixed_2.png\")
+@onready var flyup_texture: Texture2D = preload(\"res://assets/player/thor/thor_sprite_fixed_10.png\")
+@onready var landing_texture: Texture2D = preload(\"res://assets/player/thor/thor_sprite_fixed_11.png\")
+@onready var jumping_texture: Texture2D = preload(\"res://assets/player/thor/thor_sprite_fixed_5.png\")
+
+var is_flying = false
+var is_attacking = false
+
+func _ready() -> void:
+	$ironman_aura.texture = standing_texture
+	$ironmanspritesheet.hide()
+	$IronmanSpriteSheetHorizontal.hide()
+	$\"../lightenings2\".hide()
+	$\"../aims2/aim2\".hide()
+	$ironman_aura.show()
+func _physics_process(delta: float) -> void:
+	if is_attacking:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+
+	var horizontal_direction = Input.get_axis(\"left2\", \"right2\")
+
+	if not is_on_floor() and not is_flying:
+		velocity.y += GRAVITY * delta
+
+	if Input.is_action_pressed(\"fly2\"):
+		$ironman_aura.texture = flyup_texture
+		is_flying = true
+		velocity.y = FLY_SPEED
+	else:
+		if Input.is_action_just_pressed(\"fly2\") and is_on_floor():
+			is_flying = false
+			velocity.y = JUMP_VELOCITY
+			$ironman_aura.texture = jumping_texture
+
+	if horizontal_direction:
+		GRAVITY = 0
+		velocity.x = horizontal_direction * SPEED
+		$ironman_aura.texture = fly_texture
+		$ironman_aura.flip_h = horizontal_direction <= 0
+	else:
+		GRAVITY = 980
+		is_flying = false
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+		if not Input.is_action_pressed(\"fly2\"):
+			$ironman_aura.texture = landing_texture
+
+	if Input.is_action_pressed(\"land2\") and not is_flying:
+		$\"../aims2\".hide()
+		
+		velocity.y = GRAVITY
+		$ironman_aura.texture = landing_texture
+
+	if is_on_floor() and velocity.x == 0 and not is_flying:
+		$ironman_aura.texture = standing_texture
+
+	if Input.is_action_just_pressed(\"ua2\") and not is_attacking:
+
+		if horizontal_direction < 0:
+			$\"../lightenings2/AudioStreamPlayer2D2\".play()
+			is_attacking = true
+			$\"../lightenings2\".show()
+			velocity = Vector2.ZERO
+			print($\".\".position)
+			print(\"showing2\")
+			$AnimationPlayer.play(\"upattck2\")
+
+			var aim_pos = $\"../aims2/aim2\".global_position
+			aim_pos.y += 250
+			aim_pos.x -= 40
+			
+			$\"../lightenings2/lightening2\".global_position = aim_pos
+			print(\"light2\", aim_pos)
+
+			await $AnimationPlayer.animation_finished
+			is_attacking = false
+			$\"../lightenings2\".hide()
+
+		elif horizontal_direction > 0:
+			$\"../lightenings2/AudioStreamPlayer2D2\".play()
+			is_attacking = true
+			$\"../lightenings2\".show()
+			velocity = Vector2.ZERO
+			print($\".\".position)
+			print(\"showing2\")
+			$AnimationPlayer.play(\"upattck\")
+
+			var aim_pos = $\"../aims2/aim2\".global_position
+			aim_pos.y += 250
+			aim_pos.x -= 40
+			$\"../lightenings2/lightening2\".global_position = aim_pos
+			print(\"light2\", aim_pos)
+
+			await $AnimationPlayer.animation_finished
+			is_attacking = false
+			$\"../lightenings2\".hide()
+
+			
+
+
+	if Input.is_action_pressed(\"aim2\"):
+		$\"../aims2\".show()
+		$\"../aims2/aim2\".show()
+	if Input.is_action_just_released(\"aim2\"):
+		$\"../aims2/aim2\".hide()
+		
+	move_and_slide()
+
+func _process(_delta: float) -> void:
+	$\"../ui\".update_hp()
+	var horizontal_direction = Input.get_axis(\"left2\", \"right2\")
+	
+	if horizontal_direction < 0:
+		var pos = $\".\".position - Vector2(600, 0)
+		pos.y = 50
+		$\"../aims2/aim2\".position = pos
+	else:
+		var pos = $\".\".position + Vector2(600, 0)
+		pos.y = 50
+		$\"../aims2/aim2\".position = pos
+
+
+
+
+
+func _on_hp_recharge_timer_timeout() -> void:
+	Globals.HP2 += 5
+	$\"../ui\".update_hp()
+
+
+func _on_hp_recharge_timer_2_timeout() -> void:
+	Globals.HP2 += 5
+	$\"../ui\".update_hp()
+
+
+func _on_vulnerable_2_timer_timeout() -> void:
+	vulnerable2 = true # Replace with function body.
+	$\"../lightenings2/lightening2\".position = Vector2(-1000,1000)
+	
+func _on_lightening_2_body_entered(body: Node2D) -> void:
+	if body.is_in_group(\"player1\") and vulnerable2:
+		Globals.HP1 -= 20
+		vulnerable2 = false
+		$\"../lightenings2/vulnerable2_timer\".start()
+
+
+func _on_lightening_2_body_exited(body: Node2D) -> void:
+	if body.is_in_group(\"player1\") and vulnerable2:
+		vulnerable2 = false
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bntmf"]
+shader = ExtResource("1_1fjxv")
+shader_parameter/color = Color(1, 1, 1, 1)
+shader_parameter/progress = 0.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_73lm6"]
+radius = 24.0
+height = 80.0
+
+[sub_resource type="Animation" id="Animation_8rdnt"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("ironman_aura:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("ironmanspritesheet:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("ironmanspritesheet:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [5]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("IronmanSpriteSheetHorizontal:visible")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("IronmanSpriteSheetHorizontal:frame")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [5]
+}
+
+[sub_resource type="Animation" id="Animation_ut2mh"]
+resource_name = "upattck"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("ironman_aura:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.033333335, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("IronmanSpriteSheetHorizontal:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.033333335, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("IronmanSpriteSheetHorizontal:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.033333335, 0.06666667, 0.10000001, 0.13333334, 0.16666667, 0.20000002, 0.23333335, 0.26666668, 0.3, 0.33333334, 0.36666667, 0.40000004, 0.43333337, 0.4666667, 0.5, 0.53333336, 0.5666667, 0.6, 0.6333334, 0.6666667, 0.70000005, 0.73333335, 0.8, 0.8333334, 0.86666673, 0.90000004, 0.9333334, 0.9666667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 3, 4, 4, 4]
+}
+
+[sub_resource type="Animation" id="Animation_bk08r"]
+resource_name = "upattck2"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("ironman_aura:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.033333335, 0.16666669, 0.23333333, 0.3, 0.36666667, 0.46666667, 0.5, 0.56666666, 0.6, 0.6333333, 0.73333335, 0.76666665, 0.8333333, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [false, false, false, false, false, false, false, false, false, false, false, false, false, true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("ironmanspritesheet:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.96666664),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("ironmanspritesheet:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.033333335, 0.06666667, 0.10000001, 0.13333334, 0.16666667, 0.20000002, 0.23333335, 0.26666668, 0.3, 0.33333334, 0.36666667, 0.40000004, 0.43333337, 0.4666667, 0.5, 0.53333336, 0.5666667, 0.6, 0.6333334, 0.6666667, 0.70000005, 0.73333335, 0.7666667, 0.8000001, 0.8333334, 0.86666673, 0.9, 0.9333334, 0.9666667, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 3, 4, 4, 4, 4]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_xmv7b"]
+_data = {
+&"RESET": SubResource("Animation_8rdnt"),
+&"upattck": SubResource("Animation_ut2mh"),
+&"upattck2": SubResource("Animation_bk08r")
+}
+
+[node name="ironman" type="CharacterBody2D" groups=["player2"]]
+script = SubResource("GDScript_bntmf")
+
+[node name="ironman_aura" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_bntmf")
+texture = ExtResource("1_8rdnt")
+flip_h = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+visible = false
+shape = SubResource("CapsuleShape2D_73lm6")
+
+[node name="IronmanSpriteSheetHorizontal" type="Sprite2D" parent="."]
+scale = Vector2(0.25, 0.2)
+texture = ExtResource("6_abxe6")
+flip_h = true
+hframes = 11
+frame = 5
+
+[node name="ironmanspritesheet" type="Sprite2D" parent="."]
+scale = Vector2(0.25, 0.2)
+texture = ExtResource("6_abxe6")
+hframes = 11
+frame = 5
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_xmv7b")
+}
+
+[node name="Pointer" type="Sprite2D" parent="."]
+position = Vector2(0, -157)
+scale = Vector2(0.1, 0.01)
+texture = ExtResource("4_bntmf")

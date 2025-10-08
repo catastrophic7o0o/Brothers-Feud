@@ -1,0 +1,345 @@
+[gd_scene load_steps=12 format=3 uid="uid://qj8gs2pwtpeu"]
+
+[ext_resource type="Shader" uid="uid://y6j6t58t1402" path="res://assets/player/thor/playerdeath.gdshader" id="1_0eqfa"]
+[ext_resource type="Texture2D" uid="uid://d1qff4lrbponc" path="res://assets/player/thor/thor_sprite_fixed_1.png" id="1_ygbg1"]
+[ext_resource type="Texture2D" uid="uid://6f2tplual8ml" path="res://assets/player/thor/pointer2.png" id="4_mjkyj"]
+[ext_resource type="Texture2D" uid="uid://f601s7utv7yr" path="res://assets/player/thor/thor_hframes_equal_width.png" id="6_p7frh"]
+
+[sub_resource type="GDScript" id="GDScript_5usm1"]
+resource_name = "thor"
+script/source = "extends CharacterBody2D
+@export var SPEED = 300.0
+@export var JUMP_VELOCITY = -400.0
+@export var FLY_SPEED = -200.0
+@export var GRAVITY = 980.0
+var vulnerable: bool = true
+@onready var standing_texture: Texture2D = preload(\"res://assets/player/thor/thor_sprite_fixed_1.png\")
+@onready var fly_texture: Texture2D = preload(\"res://assets/player/thor/thor_sprite_fixed_2.png\")
+@onready var flyup_texture: Texture2D = preload(\"res://assets/player/thor/thor_sprite_fixed_10.png\")
+@onready var landing_texture: Texture2D = preload(\"res://assets/player/thor/thor_sprite_fixed_11.png\")
+@onready var jumping_texture: Texture2D = preload(\"res://assets/player/thor/thor_sprite_fixed_5.png\")
+
+var is_flying = false
+var is_attacking = false 
+
+func _ready() -> void:
+	Globals.HP1 = 100
+	Globals.HP2 = 100
+	$ThorHframes11Clean.hide()
+	$ImageSideways.hide()
+	$\"../lightenings\".hide()
+	$\"../aims/aim\".hide()
+	$thor.show()
+	if $thor.visible == true:
+		print(\"i see\")
+	print(\"here we are\")
+func _physics_process(delta: float) -> void:
+	if is_attacking:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+
+	var horizontal_direction = Input.get_axis(\"left\", \"right\")
+
+
+	if not is_on_floor() and not is_flying:
+		velocity.y += GRAVITY * delta
+
+
+	if Input.is_action_pressed(\"fly\"):
+		$thor.texture = flyup_texture
+		is_flying = true
+		velocity.y = FLY_SPEED
+	else:
+		if Input.is_action_just_pressed(\"fly\") and is_on_floor():
+			is_flying = false
+			velocity.y = JUMP_VELOCITY
+			$thor.texture = jumping_texture
+
+	if horizontal_direction:
+		GRAVITY = 0
+		velocity.x = horizontal_direction * SPEED
+		$thor.texture = fly_texture
+		$thor.flip_h = horizontal_direction <= 0
+	else:
+		GRAVITY = 980
+		is_flying = false
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+		if not Input.is_action_pressed(\"fly\"):
+			$thor.texture = landing_texture
+
+
+	if Input.is_action_pressed(\"land\") and not is_flying:
+		$\"../aims\".hide()
+		
+		velocity.y = GRAVITY
+		$thor.texture = landing_texture
+
+	if is_on_floor() and velocity.x == 0 and not is_flying:
+		$thor.texture = standing_texture
+	if Input.is_action_just_pressed(\"ua\") and not is_attacking:
+		if horizontal_direction < 0:
+			
+			$\"../lightenings/AudioStreamPlayer2D\".play()
+		
+			is_attacking = true
+			$\"../lightenings\".show()
+			velocity = Vector2.ZERO
+			print($\".\".position)
+			print(\"showing\")
+			$AnimationPlayer.play(\"upattck\")
+			var aim_pos = $\"../aims/aim\".global_position
+			aim_pos.y += 250
+			aim_pos.x -= 40
+			
+			$\"../lightenings/lightening1\".global_position = aim_pos
+			print(\"light\", aim_pos)
+
+			await $AnimationPlayer.animation_finished
+			is_attacking = false
+			$\"../lightenings\".hide()
+
+		elif horizontal_direction > 0:
+			$\"../lightenings/AudioStreamPlayer2D\".play()
+			
+		
+
+			is_attacking = true
+			$\"../lightenings\".show()
+			velocity = Vector2.ZERO
+			print($\".\".position)
+			print(\"showing\")
+			$AnimationPlayer.play(\"upattck2\")
+			var aim_pos = $\"../aims/aim\".global_position
+			aim_pos.y += 250
+			aim_pos.x -= 40
+			$\"../lightenings/lightening1\".global_position = aim_pos
+			print(\"light\", aim_pos)
+
+			await $AnimationPlayer.animation_finished
+			is_attacking = false
+			$\"../lightenings\".hide()
+
+	if Input.is_action_pressed(\"aim\"):
+		$\"../aims\".show()
+		$\"../aims/aim\".show()
+
+	if Input.is_action_just_released(\"aim\"):
+		$\"../aims/aim\".hide()
+	Globals.player_pos = global_position
+	move_and_slide()
+
+func _process(_delta: float) -> void:
+	$\"../ui\".update_hp()
+	var horizontal_direction = Input.get_axis(\"left\", \"right\")
+	
+	if horizontal_direction < 0:
+		var pos = $\".\".position - Vector2(600, 0)
+		pos.y = 50
+		$\"../aims/aim\".position = pos
+	else:
+		var pos = $\".\".position + Vector2(600, 0)
+		pos.y = 50
+		$\"../aims/aim\".position = pos
+
+func _on_hp_recharge_timer_timeout() -> void:
+	Globals.HP1 += 5
+	$\"../ui\".update_hp()
+
+
+func _on_lightening_1_body_exited(body: Node2D) -> void:
+	if body.is_in_group(\"player2\") and vulnerable:
+		vulnerable = false
+
+
+func _on_vulnerable_timer_timeout() -> void:
+	vulnerable = true 
+	$\"../lightenings/lightening1\".position = Vector2(1000,1000)
+
+func _on_lightening_1_body_entered(body: Node2D) -> void:
+	if body.is_in_group(\"player2\") and vulnerable:
+		Globals.HP2 -= 20
+		vulnerable = false
+		$\"../lightenings/vulnerable_timer\".start()
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mjkyj"]
+shader = ExtResource("1_0eqfa")
+shader_parameter/color = Color(1, 1, 1, 1)
+shader_parameter/progress = 0.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hst65"]
+size = Vector2(41.5, 59)
+
+[sub_resource type="Animation" id="Animation_ocdjw"]
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("ThorHframes11Clean:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("thor:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("ThorHframes11Clean:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [5]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("ImageSideways:frame")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [5]
+}
+
+[sub_resource type="Animation" id="Animation_l2g3y"]
+resource_name = "upattck"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("ThorHframes11Clean:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.06666667, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("thor:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.06666667, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("ThorHframes11Clean:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.033333335, 0.06666667, 0.13333334, 0.16666667, 0.20000002, 0.23333335, 0.26666668, 0.3, 0.33333334, 0.36666667, 0.40000004, 0.43333337, 0.4666667, 0.5, 0.53333336, 0.5666667, 0.6, 0.6333334, 0.6666667, 0.70000005, 0.73333335, 0.7666667, 0.8, 0.8333334, 0.86666673, 0.90000004, 0.9333334, 0.9666667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 3, 4, 4, 4]
+}
+
+[sub_resource type="Animation" id="Animation_hst65"]
+resource_name = "upattck2"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("ImageSideways:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.06666667, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("thor:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.033333335, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("ImageSideways:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.033333335, 0.06666667, 0.10000001, 0.13333334, 0.16666667, 0.20000002, 0.23333335, 0.26666668, 0.3, 0.33333334, 0.36666667, 0.40000004, 0.43333337, 0.4666667, 0.5, 0.53333336, 0.5666667, 0.6, 0.6333334, 0.6666667, 0.70000005, 0.73333335, 0.7666667, 0.8000001, 0.8333334, 0.86666673, 0.90000004, 0.9333334, 0.9666667, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 3, 4, 4, 4, 4]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_fg5as"]
+_data = {
+&"RESET": SubResource("Animation_ocdjw"),
+&"upattck": SubResource("Animation_l2g3y"),
+&"upattck2": SubResource("Animation_hst65")
+}
+
+[node name="player" type="CharacterBody2D" groups=["player1"]]
+script = SubResource("GDScript_5usm1")
+
+[node name="thor" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_mjkyj")
+texture = ExtResource("1_ygbg1")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+visible = false
+position = Vector2(-1, 1)
+shape = SubResource("RectangleShape2D_hst65")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_fg5as")
+}
+
+[node name="ThorHframes11Clean" type="Sprite2D" parent="."]
+visible = false
+scale = Vector2(0.25, 0.2)
+texture = ExtResource("6_p7frh")
+hframes = 11
+frame = 5
+
+[node name="ImageSideways" type="Sprite2D" parent="."]
+visible = false
+scale = Vector2(0.25, 0.2)
+texture = ExtResource("6_p7frh")
+flip_h = true
+hframes = 11
+frame = 5
+
+[node name="Pointer" type="Sprite2D" parent="."]
+modulate = Color(0.012617188, 0.012617188, 0.012617188, 1)
+position = Vector2(0, -157)
+scale = Vector2(0.1, 0.01)
+texture = ExtResource("4_mjkyj")

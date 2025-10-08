@@ -1,0 +1,26 @@
+[gd_scene load_steps=2 format=3 uid="uid://bf8mgiufgmjn2"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x0h1o"]
+bg_color = Color(0, 0, 0, 0.5019608)
+
+[node name="DialogueUI" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = -692.0
+offset_top = 38.0
+offset_right = 700.0
+offset_bottom = 202.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_x0h1o")
+
+[node name="SpeakerLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = -688.0
+offset_top = 39.0
+offset_right = -602.0
+offset_bottom = 92.0
+text = "Thor:"
